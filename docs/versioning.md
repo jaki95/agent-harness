@@ -24,7 +24,7 @@ Tags identify reviewed repository snapshots. Upstream author revisions remain in
    ```
 
    Add `--notes-file PATH` to inspect the exact release text.
-3. Merge the change to `main`. The [Release harness workflow](https://github.com/jaki95/agent-harness/actions/workflows/release.yml) detects the new version, runs the collection, installation, and offline Statechart checks, then tags the tested commit and publishes the changelog section on GitHub.
+3. Merge the change to `main`. The [Release harness workflow](https://github.com/jaki95/agent-harness/actions/workflows/release.yml) detects the new version, runs the collection, installation, and offline and live Statechart checks, then tags the tested commit and publishes the changelog section on GitHub.
 
 The release workflow owns the checks on each push to `main`. It runs the collection checks on every push and Statechart when its inputs change or a version is ready. Publication requires both checks to succeed on that commit.
 

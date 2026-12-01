@@ -7,7 +7,7 @@ Harness is the working mode. Install the dependencies for the Harness workflows 
 | [grill-me](../skills/grill-me/SKILL.md) | Independent | Stress-test a plan, decision, or idea in rounds of questions |
 | [wayfinder](../skills/wayfinder/SKILL.md) | Independent | Plan large efforts as linked decision tickets; requires companion skills and tracker setup described in the [installation notes](installation.md#check-prerequisites-for-the-work-you-want-to-do) |
 | [retro](../skills/retro/SKILL.md) | Independent | Review a coding session and propose environment improvements by severity; see the [host and dependency requirements](installation.md#check-prerequisites-for-the-work-you-want-to-do) |
-| [statechart](../skills/statechart/SKILL.md) | Independent | Model and check state transitions, then draw a statechart |
+| [statechart](../skills/statechart/SKILL.md) | Independent | Check TLA+ state transitions or audit a Lean proof, then draw the result |
 | [correct](../skills/correct/SKILL.md) | Independent | Turn recurring mistakes into enforceable checks |
 | [maintain-verification-skill](../skills/maintain-verification-skill/SKILL.md) | Independent | Check a project's verification skill against source and live behavior |
 | [blast-radius](../skills/blast-radius/SKILL.md) | Independent | Investigate downstream risks and prove key safety assumptions |

@@ -7,7 +7,7 @@ import tempfile
 
 
 SUITE = Path(__file__).resolve().parents[1] / "tests" / "statechart"
-TESTS = ("chart", "cli", "messages", "pipeline")
+TESTS = ("chart", "cli", "messages", "pipeline", "lean-cli", "lean-deps", "lean-steps", "lean-view")
 
 
 def main():
