@@ -883,8 +883,8 @@
       ]
     },
     "statechart": {
-      "maintenance_notes": "Adopt the upstream package and MIT notice. Nested diagrams show entry and exit transitions. Preserve SANY diagnostics, CRLF parsing, native Windows launch guidance, and cleanup of the spawned worker and its run directories. Resolve a supplied TLC jar from the caller's working directory before starting Java. Avoid collisions between generated modules and the model's modules. Model results still require replay against the application. Keep the upstream scripts/test corpus under tests/statechart/test and its test package.json at tests/statechart/package.json. Test imports point to the installed source layout in skills/statechart/scripts. The runtime package declares ES modules.",
-      "reviewed_on": "2026-11-26",
+      "maintenance_notes": "Adopt the upstream package and MIT notice. Nested diagrams show entry and exit transitions. Preserve SANY diagnostics, CRLF parsing, native Windows launch guidance, and cleanup of the spawned worker and its run directories. Resolve a supplied TLC jar from the caller's working directory before starting Java. Avoid collisions between generated modules and the model's modules. Model results still require replay against the application. Keep the upstream scripts/test corpus under tests/statechart/test and its test package.json at tests/statechart/package.json. Test imports point to the installed source layout in skills/statechart/scripts. The runtime package declares ES modules. Audit Lean proofs with the bundled extractor. Compile saved facts only in tests. Omit the upstream replay and custom extractor environment overrides from the CLI.",
+      "reviewed_on": "2026-12-01",
       "sources": [
         {
           "id": "cursor-pstack",
@@ -896,8 +896,8 @@
             "pstack/LICENSE"
           ],
           "baseline_revision": "0bb6f379f2c3cd07c92a4e0bfa815ffa773bd4f3",
-          "last_reviewed_revision": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
-          "last_incorporated_revision": "b7b93c36be9bcc36a74db438e0fd385d660bc559"
+          "last_reviewed_revision": "eb55343ae3a4756eb49fee9367d1e870992414b4",
+          "last_incorporated_revision": "eb55343ae3a4756eb49fee9367d1e870992414b4"
         }
       ]
     }

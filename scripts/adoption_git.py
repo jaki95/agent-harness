@@ -194,7 +194,8 @@ class AdoptionGit:
                                  limit=8 * 1024 * 1024).decode(errors="replace")
             for line in output.splitlines():
                 fields = line.split("\t", 2)
-                if (len(fields) != 3 or fields[1] not in ("Test maintenance scripts", "Run npm run test:statechart")
+                if (len(fields) != 3 or fields[1] not in ("Test maintenance scripts", "Run npm run test:statechart",
+                                                              "Run Statechart acceptance cases")
                         or re.search(r"#\s*(SKIP|TODO)\b", fields[2], re.IGNORECASE)):
                     continue
                 case = re.search(r"(?:[0-9]Z\s+)(?:✔ (.{1,500})|ok [1-9][0-9]* - (.{1,500})|"

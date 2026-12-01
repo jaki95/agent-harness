@@ -117,6 +117,32 @@ class AdoptionFlowTests(unittest.TestCase):
         self.assertEqual(self.client.notes, notes_before)
         self.assertEqual(self.questions, [adoption.PROPOSE, adoption.DISCUSS])
 
+    def test_approved_ci_prerequisite_survives_wakes_and_retries_after_main_changes(self):
+        self.answer["decision"] = "adapt"
+        self.worker.reconcile(4)
+        self.client.add("Maintainer", "approve P1")
+        prerequisite = {"outcome": "maintainer", "authority": False, "edits": [],
+                        "reason": "Add the missing live acceptance step to the PR workflow."}
+        replacement = {"outcome": "ready", "authority": False, "reason": "Ready",
+                       "edits": [{"path": "skills/first/SKILL.md", "text": "new behavior", "delete": False}]}
+        with patch.object(self.worker, "ask", side_effect=[prerequisite, replacement]) as implement:
+            self.assertEqual(self.worker.reconcile(4), "manual")
+            self.assertIn("Add the missing live acceptance step", self.client.notes[-1]["body"])
+            self.assertIn("approval still applies", self.client.notes[-1]["body"])
+            notes = list(self.client.notes)
+            self.assertEqual(self.worker.reconcile(4), "manual")
+            self.assertEqual(self.client.notes, notes)
+            self.assertEqual(implement.call_count, 1)
+            self.assertFalse(self.git.published)
+            self.client.head = self.git.base = "e" * 40
+            self.git.contents[".github/workflows/check.yml"] = "new live acceptance step"
+            self.assertEqual(self.worker.reconcile(4), "published")
+            payload = implement.call_args.args[1]
+            workflow = ".github/workflows/check.yml"
+            self.assertEqual(payload["pr_ci"][workflow], "new live acceptance step")
+            self.assertNotIn(workflow, payload["files"])
+        self.assertEqual(len(self.git.opened), 1)
+
     def test_public_comments_never_enter_owner_discussion_or_authorize_execution(self):
         self.worker.reconcile(4)
         self.client.add("visitor", "An unrelated visitor question")

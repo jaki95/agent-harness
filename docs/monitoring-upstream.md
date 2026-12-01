@@ -82,6 +82,8 @@ The [private operator](upstream-operator.md) uses one-shot jobs for proposals an
 
 The worker rereads the conversation when it reconnects and before a write. Each approval has one branch. CI and an independent check of the final head gate merging. Changes to approval, permissions or merge policy require the operator to merge the PR. A merged decision updates the source repository. Refresh installed skills separately.
 
+The patch author works without tools. PR CI runs the acceptance cases on the proposed code. The worker can read the applicable PR workflows and can edit only the mapped skill and test paths plus registry provenance. If the approved change requires a new CI step or another file outside those paths, the worker posts the missing prerequisite on the issue. Land that prerequisite in a maintainer PR and run the private operator again. The worker rechecks the approval against the new main revision. Repeated wakes on the same revision reuse the handoff. A change to the proposed behavior or its evidence still requires a fresh decision.
+
 ## Standalone analysis-only reviewer
 
 For an installation using only the standalone reviewer, its optional timer checks the published digest on the installed schedule. Keep this timer disabled when using the private operator. Each new actionable queue generation receives a Codex review covering every pending source, local customizations, suggested decisions, concrete next actions, and evidence limits. Identical findings trigger no model call and no new comment. Detection stays on the weekly Actions schedule; manually triggered detections receive the same reviews.

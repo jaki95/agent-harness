@@ -77,7 +77,7 @@ Installation supplies runtime instructions and bundled helpers. The project and 
 | [Queue recovery](../skills/harness/references/queue-recovery.md) and [unattended audits](../skills/harness/references/audit-registration.md) | Git, Python 3.10+, and authenticated `gh` for PR state. Unattended audits require a supported host scheduler and adapter. The package includes the manual recovery path. |
 | [Wayfinder](../skills/wayfinder/SKILL.md) | A host `Skill` tool, `grilling`, `domain-modeling`, `research`, `prototype`, and a tracker configured for Wayfinding operations. Research tickets also need subagents, Git branches, and push access. |
 | [Retro](../skills/retro/SKILL.md) | A host `Skill` tool, the separate `writing-for-agents` skill, and access to session evidence. |
-| [Statechart](../skills/statechart/SKILL.md) | A TypeScript-capable runtime, Java, and TLC. Its launcher can obtain tools with mise and network access. Image rendering uses Pele. |
+| [Statechart](../skills/statechart/SKILL.md) | A TypeScript-capable runtime. TLA+ models use Java and TLC. Lean proofs use Lean 4.34.1 and Lake. Its launcher can obtain tools with mise and network access. Image rendering uses Pele. |
 | [Correct](../skills/correct/SKILL.md) and [Blast Radius](../skills/blast-radius/SKILL.md) | Project history, source, and executable checks. Blast Radius uses Arena for wide reviews and Unslop for its report. |
 | [Maintain Verification Skill](../skills/maintain-verification-skill/SKILL.md) | A project-local verification skill with a feature map, a runnable app or CLI, and host delegation. The [generator](../skills/create-verification-skill/SKILL.md) writes to `.agents/skills/verify-<slug>/`. |
 

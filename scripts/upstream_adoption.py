@@ -39,7 +39,11 @@ PROPOSAL_FIELDS = {
 PROPOSE = ("Recommend one upstream adoption decision. Name the observable behavior and local customizations, "
            "a representative task with a concrete expected result, and why it is worth doing. For keep, "
            "verify registry-only changes. Identify required source keys from the supplied batch, including "
-           "blocked sources. If there is a previous proposal, explain in why what changed since that review or deferral. Do not claim checks ran. Dependencies are required decisions, not related topics.")
+           "blocked sources. The patch author has no tools. Live acceptance runs belong in PR CI. The worker "
+           "may edit only mapped skill and test files plus registry provenance. Identify any known maintainer "
+           "prerequisite for CI or other repository configuration. If there is a previous proposal, explain "
+           "in why what changed since that review or deferral. Do not claim checks ran. Dependencies are "
+           "required decisions, not related topics.")
 DISCUSS = ("Answer the maintainer's new comment in context. Return revisions only for requested changes to "
            "the proposal, or to reconsider the named item on a revisit. A question alone gets an answer. "
            "Retain item scope and dependencies. Approval, testing, merge and installation are outside your role.")

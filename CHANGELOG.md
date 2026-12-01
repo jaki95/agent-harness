@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The upstream worker identifies CI prerequisites that need a maintainer and can resume the original approval after the prerequisite lands.
+
+- Statechart audits Lean 4.34.1 proofs. PR CI runs a live proof audit and checks a TLA+ counterexample with TLC.
+
 - `/no-comments` now delegates to `comment-reviewer`. If you configured a model for the old reviewer role, use the new role name in your host settings.
 - Add an opt-in issue-driven upstream operator. Discuss numbered proposals, approve or hold individual items, and track verified adoption PRs from the original issue. Registry changes on main trigger a fresh comparison.
 - Queue pickup reserves a pending dispatch's original branch and writable resources across checkpoint updates. It recommends at most one replacement per overlapping scope in a pickup.

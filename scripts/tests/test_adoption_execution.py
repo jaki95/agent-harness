@@ -114,7 +114,7 @@ class ExecutionTests(unittest.TestCase):
         return worker.execute_group(self.ctx, 13, items, recheck or (lambda: items))
 
     def replacement(self, text="new instructions", authority=False):
-        return {"in_scope": True, "authority": authority, "reason": "allowed",
+        return {"outcome": "ready", "authority": authority, "reason": "allowed",
                 "edits": [{"path": "skills/first/SKILL.md", "text": text, "delete": False}]}
 
     def test_registry_only_real_diff_and_idempotent_merge(self):
@@ -157,6 +157,15 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(self.run_group()["status"], "merged")
         self.assertEqual(self.calls[2][1]["instructions"]["skills/first/SKILL.md"], "new instructions")
         self.assertEqual(self.calls[3][1]["observed_answer"], "I retained ownership while applying the new instructions")
+
+    def test_unapproved_behavior_needs_owner_decision(self):
+        self.items[0]["decision"] = "adapt"
+        self.responses.append({"outcome": "decision", "authority": False, "edits": [],
+                               "reason": "Choose whether to allow an alternative proof source."})
+        result = self.run_group()
+        self.assertEqual(result["status"], "blocked")
+        self.assertIn("needs a decision", result["message"])
+        self.assertFalse(self.forge.published)
 
     def test_out_of_scope_write_cannot_create_branch(self):
         self.items[0]["decision"] = "adapt"
@@ -277,6 +286,15 @@ class CheckReadbackTests(unittest.TestCase):
         self.run["workflow_runs"][0]["head_sha"] = NEW
         self.run["workflow_runs"][0]["head_repository"] = {"full_name": "stranger/fork"}
         self.assertEqual(self.checks()[0], "waiting")
+
+    def test_live_acceptance_step_supplies_only_executed_cases(self):
+        log = ("acceptance\tRun Statechart acceptance cases\t2026-12-01T10:01:01Z ok 1 - Lean reports the unfinished proof\n"
+               "acceptance\tRun Statechart acceptance cases\t2026-12-01T10:01:01Z ok 2 - TLC finds Grow # SKIP\n"
+               "acceptance\tInstall tools\t2026-12-01T10:01:01Z ok 3 - unrelated\n")
+        git = AdoptionGit(REPO, type("Client", (), {"gh": "gh"})())
+        with patch.object(git, "api", return_value={"head_sha": NEW, "conclusion": "success"}), \
+                patch("adoption_git.monitor.run", return_value=log.encode()):
+            self.assertEqual(git.witnesses(NEW, [44]), ["run 44: Lean reports the unfinished proof"])
 
     def test_threads_and_rules_block_merge(self):
         self.receipt["review_threads"] = [{"resolved": False}]

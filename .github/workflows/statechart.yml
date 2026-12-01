@@ -33,3 +33,31 @@ jobs:
         with:
           node-version: '22'
       - run: npm run test:statechart
+
+  live-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned Lean and TLC
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --retry 3 --output lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst
+          curl --fail --location --retry 3 --output tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          echo "47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  lean.tar.zst" | sha256sum --check
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  tla2tools.jar" | sha256sum --check
+          tar --zstd -xf lean.tar.zst
+      - name: Run Statechart acceptance cases
+        env:
+          LEAN_SYSROOT: ${{ runner.temp }}/lean-4.34.1-linux
+          TLA2TOOLS: ${{ runner.temp }}/tla2tools.jar
+        run: node --test --test-reporter=tap tests/statechart/acceptance.test.ts
