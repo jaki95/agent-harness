@@ -23,6 +23,8 @@ Harness is the working mode. Install the dependencies for the Harness workflows 
 | [control-ui](../skills/control-ui/SKILL.md) | Dependency | Drive and inspect browser or Electron UIs with local automation and captured evidence |
 | [control-cli](../skills/control-cli/SKILL.md) | Dependency | Exercise interactive CLIs and TUIs with repeatable terminal input and transcripts |
 | [create-verification-skill](../skills/create-verification-skill/SKILL.md) | Independent | Generate a Codex project skill for app verification, with a maintained feature map in `.agents/skills/verify-<slug>/` |
+| [create-formal-verification-skill](../skills/create-formal-verification-skill/SKILL.md) | Independent | Check a property of the code and generate a project skill that reruns the check when the covered code changes |
+| [maintain-formal-verification-skill](../skills/maintain-formal-verification-skill/SKILL.md) | Independent | Update formal checks after the covered code changes and distinguish stale models from bugs |
 | [how](../skills/how/SKILL.md) | Dependency | Answer narrow code questions directly and trace complex architecture with independent explorers |
 | [why](../skills/why/SKILL.md) | Dependency | Investigate historical rationale across available evidence sources with calibrated confidence |
 | [architect](../skills/architect/SKILL.md) | Dependency | Ground, compare, and synthesize designs before implementation, with an opt-in checkpoint |
