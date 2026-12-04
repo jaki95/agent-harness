@@ -4,6 +4,7 @@ Harness is the working mode. Install the dependencies for the Harness workflows 
 
 | Skill | Harness role | Purpose |
 | --- | --- | --- |
+| [prune-tests](../skills/prune-tests/SKILL.md) | Independent | Remove redundant tests and rewrite tests around behavior callers rely on |
 | [grill-me](../skills/grill-me/SKILL.md) | Independent | Stress-test a plan, decision, or idea in rounds of questions |
 | [wayfinder](../skills/wayfinder/SKILL.md) | Independent | Plan large efforts as linked decision tickets; requires companion skills and tracker setup described in the [installation notes](installation.md#check-prerequisites-for-the-work-you-want-to-do) |
 | [retro](../skills/retro/SKILL.md) | Independent | Review a coding session and propose environment improvements by severity; see the [host and dependency requirements](installation.md#check-prerequisites-for-the-work-you-want-to-do) |

@@ -15,7 +15,7 @@ NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 COMMIT = re.compile(r"(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})")
 HEADER = re.compile(r'\A---\nname: ([^\n]+)\ndescription: ([^\n]+)\n((?:[a-z][a-z-]*: [^\n]+\n)*)---\n')
 BOOLEAN_FIELDS = {"disable-model-invocation", "mode"}
-STRING_FIELDS = {"icon", "color", "reminder"}
+STRING_FIELDS = {"argument-hint", "icon", "color", "reminder"}
 
 
 def nonempty(value):
