@@ -11,7 +11,7 @@
 
 ## Metadata convention
 
-The checker accepts a small runtime frontmatter format: `name` followed by `description`, then supported optional fields. The name must match its directory. Descriptions may be single-line plain YAML text or nonempty JSON-quoted strings. Plain text must start with a letter and avoid reserved boolean/null values, YAML comment markers, and colon-space sequences. Preserve supported upstream formatting.
+The checker accepts `name` followed by `description`, then supported optional fields. The name must match its directory and may be unquoted or double-quoted. Descriptions may be single-line plain YAML text or nonempty JSON-quoted strings. Plain text must start with a letter and avoid reserved boolean/null values, YAML comment markers, and colon-space sequences. Preserve supported upstream formatting.
 
 The supported optional fields are `disable-model-invocation` and `mode` as unquoted `true` or `false`, and `icon`, `color`, and `reminder` as nonempty JSON-quoted strings. Duplicate and unknown fields are rejected. These preserve mode metadata without adding a YAML dependency. Host support varies; validation does not implement a native mode or reminder.
 

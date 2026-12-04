@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add Jane Street’s `socratic-tutor` for guided practice, spaced review, and a final assessment.
 - Add `agent-instruction-audit` to replace enforceable agent-facing prose with checks and test what to keep through blinded ablation.
 - The upstream worker identifies CI prerequisites that need a maintainer and can resume the original approval after the prerequisite lands.
 
