@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add `prune-tests` from Caldo for removing redundant tests and rewriting tests around behavior callers rely on.
+- Add Jane Street’s `socratic-tutor` for guided practice, spaced review, and a final assessment.
 - Add `agent-instruction-audit` to replace enforceable agent-facing prose with checks and test what to keep through blinded ablation.
 - The upstream worker identifies CI prerequisites that need a maintainer and can resume the original approval after the prerequisite lands.
 
@@ -10,6 +10,7 @@
 
 - Add `create-formal-verification-skill` from pstack. It checks a property of the project, demonstrates that the check catches a broken variant, and generates a project-local skill to rerun it.
 - Add `maintain-formal-verification-skill` from pstack. It reviews changes since the last verified commit, updates the affected checks, and reports any bugs they uncover.
+- Add `prune-tests` from Caldo for removing redundant tests and rewriting tests around behavior callers rely on.
 - `/no-comments` now delegates to `comment-reviewer`. If you configured a model for the old reviewer role, use the new role name in your host settings.
 - Add an opt-in issue-driven upstream operator. Discuss numbered proposals, approve or hold individual items, and track verified adoption PRs from the original issue. Registry changes on main trigger a fresh comparison.
 - Queue pickup reserves a pending dispatch's original branch and writable resources across checkpoint updates. It recommends at most one replacement per overlapping scope in a pickup.
