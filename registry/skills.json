@@ -920,6 +920,25 @@
         }
       ]
     },
+    "socratic-tutor": {
+      "maintenance_notes": "Preserves Jane Street's tutoring instructions and includes the upstream MIT notice in a Markdown comment in SKILL.md. The skill starts when the user asks for tutoring. Practical exercises can use available tools.",
+      "reviewed_on": "2026-12-04",
+      "sources": [
+        {
+          "id": "jane-street-agent-skills",
+          "relationship": "adapted",
+          "repository": "https://github.com/janestreet/agent_skills",
+          "ref": "master",
+          "paths": [
+            "socratic-tutor/",
+            "LICENSE.md"
+          ],
+          "baseline_revision": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
+          "last_reviewed_revision": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
+          "last_incorporated_revision": "45a7e47ad18b692e0df94df5619bc38b482f3d51"
+        }
+      ]
+    },
     "statechart": {
       "maintenance_notes": "Adopt the upstream package and MIT notice. Nested diagrams show entry and exit transitions. Preserve SANY diagnostics, CRLF parsing, native Windows launch guidance, and cleanup of the spawned worker and its run directories. Resolve a supplied TLC jar from the caller's working directory before starting Java. Avoid collisions between generated modules and the model's modules. Model results still require replay against the application. Keep the upstream scripts/test corpus under tests/statechart/test and its test package.json at tests/statechart/package.json. Test imports point to the installed source layout in skills/statechart/scripts. The runtime package declares ES modules. Audit Lean proofs with the bundled extractor. Compile saved facts only in tests. Omit the upstream replay and custom extractor environment overrides from the CLI.",
       "reviewed_on": "2026-12-01",

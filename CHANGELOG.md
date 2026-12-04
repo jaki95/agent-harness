@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Jane Street’s `socratic-tutor` for guided practice, spaced review, and a final assessment.
+
 - The upstream worker identifies CI prerequisites that need a maintainer and can resume the original approval after the prerequisite lands.
 
 - Statechart audits Lean 4.34.1 proofs. PR CI runs a live proof audit and checks a TLA+ counterexample with TLC.

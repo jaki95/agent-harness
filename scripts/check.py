@@ -42,7 +42,7 @@ def check_skill(skill):
     if not header:
         errors.append("SKILL.md must use the frontmatter format in templates/skill")
     else:
-        if header[1] != skill.name:
+        if header[1] not in (skill.name, f'"{skill.name}"'):
             errors.append("frontmatter name must match the skill directory")
         description = header[2]
         if description.startswith('"'):

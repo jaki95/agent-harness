@@ -180,6 +180,16 @@ class CheckTests(unittest.TestCase):
             "name: example-skill", "name: other-skill"), encoding="utf-8")
         self.assert_fails("name must match")
 
+    def test_quoted_upstream_name_must_match_directory(self):
+        path = self.add_skill() / "SKILL.md"
+        original = path.read_text(encoding="utf-8")
+        path.write_text(original.replace("name: example-skill", 'name: "example-skill"'),
+                        encoding="utf-8")
+        self.assert_passes()
+        path.write_text(original.replace("name: example-skill", 'name: "other-skill"'),
+                        encoding="utf-8")
+        self.assert_fails("name must match")
+
     def test_malformed_registry_fails_without_traceback(self):
         (self.root / "registry/skills.json").write_text("[]", encoding="utf-8")
         self.assert_fails("registry must contain an object")
