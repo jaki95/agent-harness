@@ -70,7 +70,7 @@ If previous queues used a separate publisher account, retain its login in the re
 
 ## Review and approve changes on the issue
 
-The [private operator](upstream-operator.md) uses one-shot jobs for proposals and adoption. Each item names the upstream revision, the proposed change, local behavior to preserve, dependencies and a verification task. Ask a question in a comment, or post a new standalone command from the configured owner account.
+Each proposal lists what changed upstream, any reason upstream gave, and what the worker recommends for this repository. Open **Full proposal and verification plan** to read the scope and checks before approving. Ask a question in a comment, or post a new standalone command from the configured owner account. [Private operator setup](upstream-operator.md)
 
 | Example | Effect |
 | --- | --- |
