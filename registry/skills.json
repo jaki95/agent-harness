@@ -22,7 +22,7 @@
     },
     "grill-me": {
       "maintenance_notes": "Use a subagent with a fresh context window for environmental fact gathering. Local name and description. Existing design-tree rounds and user-owned decisions. Preserves local invocation policy and configured host model/tool bindings.",
-      "reviewed_on": "2026-11-07",
+      "reviewed_on": "2026-12-04",
       "sources": [
         {
           "id": "matt-pocock-grilling",
@@ -33,7 +33,7 @@
             "skills/productivity/grilling/"
           ],
           "baseline_revision": "d81f3a183412e71a5b1e84ca21bc1a35eea03a60",
-          "last_reviewed_revision": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+          "last_reviewed_revision": "72188b29f453b07d5759c56e303e1542cb1cea92",
           "last_incorporated_revision": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d"
         }
       ]
