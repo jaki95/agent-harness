@@ -920,6 +920,11 @@
         }
       ]
     },
+    "agent-instruction-audit": {
+      "maintenance_notes": "Authored from the requested repository audit workflow. Classify agent-facing prose, verify executable replacements, and use preregistered blinded ablation to decide which instruction sets to retain.",
+      "reviewed_on": "2026-12-04",
+      "sources": []
+    },
     "statechart": {
       "maintenance_notes": "Adopt the upstream package and MIT notice. Nested diagrams show entry and exit transitions. Preserve SANY diagnostics, CRLF parsing, native Windows launch guidance, and cleanup of the spawned worker and its run directories. Resolve a supplied TLC jar from the caller's working directory before starting Java. Avoid collisions between generated modules and the model's modules. Model results still require replay against the application. Keep the upstream scripts/test corpus under tests/statechart/test and its test package.json at tests/statechart/package.json. Test imports point to the installed source layout in skills/statechart/scripts. The runtime package declares ES modules. Audit Lean proofs with the bundled extractor. Compile saved facts only in tests. Omit the upstream replay and custom extractor environment overrides from the CLI.",
       "reviewed_on": "2026-12-01",

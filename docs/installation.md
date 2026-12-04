@@ -80,6 +80,7 @@ Installation supplies runtime instructions and bundled helpers. The project and 
 | [Statechart](../skills/statechart/SKILL.md) | A TypeScript-capable runtime. TLA+ models use Java and TLC. Lean proofs use Lean 4.34.1 and Lake. Its launcher can obtain tools with mise and network access. Image rendering uses Pele. |
 | [Create Formal Verification Skill](../skills/create-formal-verification-skill/SKILL.md) | Use a verifier suited to the property. For TLA+ models, install Statechart alongside the generator. |
 | [Maintain Formal Verification Skill](../skills/maintain-formal-verification-skill/SKILL.md) | An existing project-local formal check, its verifier, and Git history for the code it covers. |
+| [Agent Instruction Audit](../skills/agent-instruction-audit/SKILL.md) | Git, project build and test tools, isolated agent sessions with context and file-access records, and a separate judge model. |
 | [Correct](../skills/correct/SKILL.md) and [Blast Radius](../skills/blast-radius/SKILL.md) | Project history, source, and executable checks. Blast Radius uses Arena for wide reviews and Unslop for its report. |
 | [Maintain Verification Skill](../skills/maintain-verification-skill/SKILL.md) | A project-local verification skill with a feature map, a runnable app or CLI, and host delegation. The [generator](../skills/create-verification-skill/SKILL.md) writes to `.agents/skills/verify-<slug>/`. |
 
