@@ -1,6 +1,25 @@
 {
   "schema_version": 1,
   "skills": {
+    "prune-tests": {
+      "maintenance_notes": "Preserves the upstream instructions and optional path hint. Pruning requires access to the project's tests and the code they cover. The upstream MIT notice is appended inline.",
+      "reviewed_on": "2026-12-04",
+      "sources": [
+        {
+          "id": "caldo-skills",
+          "relationship": "adapted",
+          "repository": "https://github.com/caldoai/skills",
+          "ref": "main",
+          "paths": [
+            "skills/prune-tests/",
+            "LICENSE"
+          ],
+          "baseline_revision": "d5b68dace378219890d821adb3685538e2c69b04",
+          "last_reviewed_revision": "d5b68dace378219890d821adb3685538e2c69b04",
+          "last_incorporated_revision": "d5b68dace378219890d821adb3685538e2c69b04"
+        }
+      ]
+    },
     "grill-me": {
       "maintenance_notes": "Use a subagent with a fresh context window for environmental fact gathering. Local name and description. Existing design-tree rounds and user-owned decisions. Preserves local invocation policy and configured host model/tool bindings.",
       "reviewed_on": "2026-11-07",

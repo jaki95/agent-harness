@@ -4,6 +4,7 @@ Harness is the working mode. Install the dependencies for the Harness workflows 
 
 | Skill | Harness role | Purpose |
 | --- | --- | --- |
+| [prune-tests](../skills/prune-tests/SKILL.md) | Independent | Remove redundant tests and rewrite tests around behavior callers rely on |
 | [grill-me](../skills/grill-me/SKILL.md) | Independent | Stress-test a plan, decision, or idea in rounds of questions |
 | [socratic-tutor](../skills/socratic-tutor/SKILL.md) | Independent | Learn a topic through one question at a time, spaced review, and a final assessment |
 | [wayfinder](../skills/wayfinder/SKILL.md) | Independent | Plan large efforts as linked decision tickets; requires companion skills and tracker setup described in the [installation notes](installation.md#check-prerequisites-for-the-work-you-want-to-do) |
