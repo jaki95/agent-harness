@@ -9,6 +9,7 @@ Harness is the working mode. Install the dependencies for the Harness workflows 
 | [retro](../skills/retro/SKILL.md) | Independent | Review a coding session and propose environment improvements by severity; see the [host and dependency requirements](installation.md#check-prerequisites-for-the-work-you-want-to-do) |
 | [statechart](../skills/statechart/SKILL.md) | Independent | Check TLA+ state transitions or audit a Lean proof, then draw the result |
 | [correct](../skills/correct/SKILL.md) | Independent | Turn recurring mistakes into enforceable checks |
+| [agent-instruction-audit](../skills/agent-instruction-audit/SKILL.md) | Independent | Replace enforceable agent instructions with checks and test remaining instruction sets in a blinded ablation |
 | [maintain-verification-skill](../skills/maintain-verification-skill/SKILL.md) | Independent | Check a project's verification skill against source and live behavior |
 | [blast-radius](../skills/blast-radius/SKILL.md) | Independent | Investigate downstream risks and prove key safety assumptions |
 | [harness](../skills/harness/SKILL.md) | Working mode | Working mode with selective explanations, milestone updates, and routed principles and playbooks |
