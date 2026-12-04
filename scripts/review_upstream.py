@@ -154,7 +154,7 @@ def registered_source(item, index):
     raise monitor.MonitorError("queue-superseded", f"Registry changed for {item['key']}; run detection again")
 
 
-def gather_evidence(repository, queue, scratch, *, git_factory=monitor.Git):
+def gather_evidence(repository, queue, scratch, *, git_factory=monitor.Git, include_commit_messages=False):
     if queue.snapshot["errors"]:
         raise monitor.MonitorError("evidence-unknown", "The detector reported a queue-wide error; run detection again")
     harness = git_factory(scratch / "harness.git")
@@ -199,6 +199,17 @@ def gather_evidence(repository, queue, scratch, *, git_factory=monitor.Git):
                                "omitted_local_files": omitted, "unmatched_upstream_paths": unmatched}
             if len(json.dumps(asdict(Evidence(revision, (source_evidence,)))).encode()) > INPUT_LIMIT:
                 raise monitor.MonitorError("evidence-limit", "Evidence for this source exceeds 1 MiB")
+            if include_commit_messages:
+                paths = sorted({p for change in result.changes for p in (change.old_path, change.new_path) if p})
+                try:
+                    raw = upstreams[group].command("log", "-8", "--no-merges", "--format=%B", "-z",
+                                                   f"{source.reviewed}..{head}", "--", *paths)
+                except monitor.MonitorError:
+                    raw = b""  # The verified patch still supports a review without commit messages.
+                messages = [m[:1000].decode("utf-8", "replace").strip() for m in raw.split(b"\0") if m.strip()]
+                with_messages = {**source_evidence, "commit_messages": messages}
+                if len(json.dumps(asdict(Evidence(revision, (with_messages,)))).encode()) <= INPUT_LIMIT:
+                    source_evidence = with_messages
             output.append(source_evidence)
         except monitor.MonitorError as exc:
             failures.append((item["key"], exc.code, str(exc)))

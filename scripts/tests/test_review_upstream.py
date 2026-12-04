@@ -565,6 +565,18 @@ class EvidenceTests(RepositoryFixture):
     def gather(self):
         return review.gather_evidence("fixture/harness", self.queue, self.scratch, git_factory=self.evidence_transport)
 
+    def test_adoption_evidence_includes_commit_messages_for_changed_paths(self):
+        git(self.upstream, "commit", "--amend", "-m", "Explain when to check metadata",
+            "-m", "Stale entries caused duplicate results.")
+        self.write("unrelated.md", "Other work\n")
+        git(self.upstream, "add", "unrelated.md")
+        git(self.upstream, "commit", "-m", "Unrelated release notes")
+        queue = review.Queue(self.queue.key, monitor.compact(self.collect(), {}))
+        proof = review.gather_evidence("fixture/harness", queue, self.scratch,
+                                       git_factory=self.evidence_transport, include_commit_messages=True)
+        self.assertEqual(proof.sources[0]["commit_messages"], [
+            "Explain when to check metadata\n\nStale entries caused duplicate results."])
+
     def test_large_queue_reaches_review_after_interrupted_upload_and_validates_the_parts(self):
         for index in range(320):
             self.write(f"watched/entry-{index:04}.md", f"Entry {index}\n")

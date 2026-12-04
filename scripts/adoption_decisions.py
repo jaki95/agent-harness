@@ -47,7 +47,8 @@ def make_proposal(previous, candidates, *, merged=None):
             raise ValueError(f"invalid evidence paths for {key}")
         if not isinstance(source, str):
             raise ValueError(f"invalid source URL for {key}")
-        by_key[key] = {**{k: candidate[k] for k in FIELDS}, "depends": sorted(set(dependencies)),
+        by_key[key] = {**{k: candidate[k] for k in (*FIELDS, "brief") if k in candidate},
+                       "depends": sorted(set(dependencies)),
                        "evidence_paths": sorted(set(paths)), "source_url": source}
 
     numbers = dict(previous["numbers"]) if previous else {}
@@ -86,7 +87,56 @@ def _text(value):
     return escape(" ".join(value.split()), quote=False).replace("|", "&#124;")
 
 
-def render_proposal(proposal):
+def _source_link(item, label="Upstream diff"):
+    source = item.get("source_url", "")
+    if re.fullmatch(r"https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/(?:compare|commit|blob)/[A-Za-z0-9_/%~.-]+", source):
+        return f"[{label}]({source})"
+    return ""
+
+
+def render_proposal_sections(proposal):
+    version = proposal["version"]
+    yield f"## Proposal P{version}\n\n"
+    for item in proposal["items"]:
+        decision = item["decision"]
+        brief = item.get("brief")
+        skill = item["key"].split("/", 1)[0]
+        lines = [f"### {item['id']}. {_text(skill)}", ""]
+        if brief and brief["changes"]:
+            lines.extend(["**What changed upstream**", "", *(f"- {_text(change)}" for change in brief["changes"]), ""])
+            if brief["upstream_reason"].strip():
+                lines.extend([f"**Upstream's reason.** {_text(brief['upstream_reason'])}", ""])
+        elif decision == "blocked":
+            lines.extend(["The upstream change still needs review.", ""])
+        label = {"adopt": "Adopt the update", "adapt": "Adapt the update", "keep": "Keep our version",
+                 "defer": "Defer this update", "blocked": "Review blocked"}[decision]
+        recommendation = brief["recommendation"] if brief else item["why"]
+        lines.extend([f"**{label}.** {_text(recommendation)}", ""])
+        if decision == "keep":
+            lines.extend(["Approval records the review in the registry and keeps the current skill.", ""])
+        if item["depends"]:
+            numbers = proposal["numbers"]
+            required = ", ".join(f"item {numbers[d]}" if d in numbers else f"{_text(d)} (unavailable)"
+                                 for d in item["depends"])
+            lines.extend([f"**Requires.** {required}", ""])
+        link = _source_link(item)
+        if link:
+            lines.extend([link, ""])
+        lines.extend(["<details><summary>Full proposal and verification plan</summary>", "",
+                      f"- **Scope.** {_text(item['behavior'])}",
+                      f"- **Local behavior to preserve.** {_text(item['preserve'])}",
+                      f"- **Verification plan.** {_text(item['verify'])}",
+                      f"- **Review notes.** {_text(item['why'])}", "", "</details>", "", ""])
+        yield "\n".join(lines)
+    eligible = [i for i in proposal["items"] if i["decision"] in {"adopt", "adapt", "keep"}]
+    if eligible:
+        yield (f"Reply `approve P{version} item {eligible[0]['id']}` to approve that item, or "
+               f"`approve P{version}` to approve all eligible items. You can ask questions in plain English.")
+    else:
+        yield "You can ask questions in plain English. There are no items ready to approve."
+
+
+def render_legacy_proposal(proposal):
     version = proposal["version"]
     items = proposal["items"]
     lines = [f"## Proposal P{version} · {len(items)} decisions", "",
@@ -106,9 +156,8 @@ def render_proposal(proposal):
         lines.extend([f"**{item['id']} · {_text(item['key'])}**", "",
                       f"- Reason: {_text(item['why'])}", f"- Depends on: {dependencies}",
                       f"- Upstream revision: {_text(item['revision'])}. Evidence digest: {_text(item['evidence'])}."])
-        source = item.get("source_url", "")
-        if re.fullmatch(r"https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/(?:compare|commit|blob)/[A-Za-z0-9_/%~.-]+", source):
-            lines.append(f"- [Upstream change]({source})")
+        if link := _source_link(item, "Upstream change"):
+            lines.append(f"- {link}")
         for evidence_path in item.get("evidence_paths", []):
             lines.append(f"- <code>{escape(evidence_path)}</code>")
         lines.append("")

@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from adoption_decisions import make_proposal, remember_comments, render_proposal, replay
+from adoption_decisions import make_proposal, remember_comments, render_proposal_sections, replay
 
 
 def item(key, *, decision="adopt", depends=(), **extra):
@@ -52,21 +52,29 @@ class ProposalTests(unittest.TestCase):
         self.assertIn("changed", state["responses"]["25"])
         self.assertEqual(state["statuses"]["3"], "pending")
 
-    def test_evidence_paths_and_source_links_are_available_in_the_proposal(self):
+    def test_proposal_links_to_the_upstream_diff(self):
         source = "https://github.com/owner/repo/compare/old...new"
         proposal = make_proposal(None, [item("one", source_url=source, evidence_paths=["skills/test/SKILL.md"]),
                                        item("two", source_url="https://example.invalid/path")])
-        text = render_proposal(proposal)
-        self.assertIn(f"[Upstream change]({source})", text)
-        self.assertIn("skills/test/SKILL.md", text)
+        text = "".join(render_proposal_sections(proposal))
+        self.assertIn(f"[Upstream diff]({source})", text)
+        self.assertNotIn("skills/test/SKILL.md", text)
         self.assertNotIn("example.invalid", text)
 
-    def test_render_includes_requested_decisions_and_evidence(self):
-        p = make_proposal(None, [item("a"), item("b", depends=["a"], behavior="Preserve | wording\n</details>")])
-        result = render_proposal(p)
-        for text in ("Proposal P1", "approve P1 item 1", "Depends on: item 1", "Keep local configuration",
-                     "Exercise the configured path", "Preserve &#124; wording &lt;/details&gt;", "Upstream revision"):
+    def test_render_includes_upstream_reason_dependencies_and_proposed_scope(self):
+        brief = {"changes": ["Rejects stale metadata.", "Reports which record is stale."],
+                 "upstream_reason": "Cache hits were returning outdated results.",
+                 "recommendation": "Use the upstream check to catch stale local results."}
+        p = make_proposal(None, [item("a", decision="blocked"),
+                                 item("b", depends=["a"], behavior="Preserve | wording\n</details>", brief=brief)])
+        result = "".join(render_proposal_sections(p))
+        for text in ("Proposal P1", "approve P1 item 2", "**Requires.** item 1", "Keep local configuration",
+                     "Exercise the configured path", "Preserve &#124; wording &lt;/details&gt;",
+                     "- Rejects stale metadata.\n- Reports which record is stale.",
+                     "**Upstream's reason.** Cache hits were returning outdated results."):
             self.assertIn(text, result)
+        self.assertNotIn("approve P1 item 1", result)
+        self.assertNotIn("a" * 40, result)
 
 
 class ReplayTests(unittest.TestCase):

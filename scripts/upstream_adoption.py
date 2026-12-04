@@ -3,6 +3,7 @@
 
 import argparse
 import fcntl
+from functools import partial
 import hashlib
 import json
 import os
@@ -32,10 +33,24 @@ def object_schema(properties):
 
 TEXT = {"type": "string", "minLength": 1, "maxLength": 2000}
 CHOICE = {"type": "string", "enum": ["adopt", "adapt", "keep", "defer", "blocked"]}
+SHORT_TEXT = {"type": "string", "minLength": 1, "maxLength": 240}
 PROPOSAL_FIELDS = {
     "decision": CHOICE, "behavior": TEXT, "preserve": TEXT, "verify": TEXT, "why": TEXT,
     "depends": {"type": "array", "items": {"type": "string"}},
+    "brief": object_schema({
+        "changes": {"type": "array", "maxItems": 4, "items": SHORT_TEXT},
+        "upstream_reason": {"type": "string", "maxLength": 240},
+        "recommendation": SHORT_TEXT,
+    }),
 }
+BRIEF_GUIDANCE = (" Write brief for the issue owner in plain language. List only concrete upstream changes, "
+                  "one short sentence per change, starting with the most consequential. Use an empty changes list "
+                  "only when the changes cannot be established. Give an upstream_reason only when the patch or "
+                  "relevant upstream commit message states one. Otherwise use an empty string. In recommendation, "
+                  "give the reason for our decision and, for adopt or adapt, say what will change here if approved. "
+                  "For keep, explain why our version should stay. For defer or blocked, explain what is needed next. "
+                  "Use the other fields for the full scope and verification plan. Leave hashes and file inventories "
+                  "out of the prose.")
 PROPOSE = ("Recommend one upstream adoption decision. Name the observable behavior and local customizations, "
            "a representative task with a concrete expected result, and why it is worth doing. For keep, "
            "verify registry-only changes. Identify required source keys from the supplied batch, including "
@@ -43,10 +58,12 @@ PROPOSE = ("Recommend one upstream adoption decision. Name the observable behavi
            "may edit only mapped skill and test files plus registry provenance. Identify any known maintainer "
            "prerequisite for CI or other repository configuration. If there is a previous proposal, explain "
            "in why what changed since that review or deferral. Do not claim checks ran. Dependencies are "
-           "required decisions, not related topics.")
+           "required decisions, not related topics.") + BRIEF_GUIDANCE
 DISCUSS = ("Answer the maintainer's new comment in context. Return revisions only for requested changes to "
            "the proposal, or to reconsider the named item on a revisit. A question alone gets an answer. "
-           "Retain item scope and dependencies. Approval, testing, merge and installation are outside your role.")
+           "Lead with the direct answer and keep it short. Retain item scope and dependencies. Approval, testing, "
+           "merge and installation are outside your role. For a revised item, preserve previously verified upstream "
+           "facts unless the evidence corrects them.") + BRIEF_GUIDANCE
 
 
 def validate_output(value, schema):
@@ -154,16 +171,17 @@ class Journal:
         return outbox[key]
 
     def post_proposal(self, client, number, bot, proposal):
-        # Publish long tables in order. Only the final receipt activates approval.
-        text = decisions.render_proposal(proposal)
-        chunks, lines, size = [], [], 0
-        for line in text.splitlines(keepends=True):
-            if size + len(line.encode()) > monitor.ISSUE_LIMIT - 512:
-                chunks.append("".join(lines))
-                lines, size = [], 0
-            lines.append(line)
-            size += len(line.encode())
-        chunks.append("".join(lines))
+        # An in-flight publication must recover the same bytes and comment boundaries.
+        sections = (decisions.render_proposal_sections(proposal) if proposal.get("comment_format") == "brief"
+                    else decisions.render_legacy_proposal(proposal).splitlines(keepends=True))
+        chunks, parts, size = [], [], 0
+        for part in sections:
+            if size + len(part.encode()) > monitor.ISSUE_LIMIT - 512:
+                chunks.append("".join(parts))
+                parts, size = [], 0
+            parts.append(part)
+            size += len(part.encode())
+        chunks.append("".join(parts))
         for index, chunk in enumerate(chunks, 1):
             key = f"proposal-{proposal['version']}-{index}"
             comment_id = self.post(client, number, bot, key, chunk.rstrip())
@@ -171,7 +189,8 @@ class Journal:
 
 
 class Worker:
-    def __init__(self, repo, owner, bot, client, state_dir, ask, *, gather=review.gather_evidence,
+    def __init__(self, repo, owner, bot, client, state_dir, ask, *,
+                 gather=partial(review.gather_evidence, include_commit_messages=True),
                  execute=execution.execute_group, monitor_login=None):
         self.repo, self.owner, self.bot = repo, owner.casefold(), bot.casefold()
         if self.owner == self.bot:
@@ -271,19 +290,19 @@ class Worker:
             queued = {s["key"]: s for s in queue.snapshot["sources"]}
             for source in proof.sources:
                 key = source["key"]
-                identity = digest({k: v for k, v in source.items() if k != "observed_revision"})
+                identity = digest({k: v for k, v in source.items() if k not in {"observed_revision", "commit_messages"}})
                 old = previous.get(key)
                 candidate = {"key": key, "revision": source["observed_revision"], "evidence": identity, "evidence_paths": sorted(review.evidence_paths(source)),
                              "source_url": queued[key].get("link", "")}
                 if old and old["evidence"] == identity and key not in state.get("retry_sources", []):
-                    candidate.update({k: old[k] for k in (*PROPOSAL_FIELDS, "revision", "source_url")})
+                    candidate.update({k: old[k] for k in (*PROPOSAL_FIELDS, "revision", "source_url") if k in old})
                     sources[key] = {**source, "observed_revision": old["revision"]}
                 else:
                     previous_review = None
                     if old:
                         previous_review = {"item": old, "status": prior["statuses"].get(str(old["id"])),
                                            "defer_reason": prior["defer_reasons"].get(str(old["id"]))}
-                    cache_key = digest([identity, previous_review])
+                    cache_key = digest([identity, previous_review, PROPOSAL_FIELDS, source.get("commit_messages", [])])
                     cache = journal.directory / f"analysis-{cache_key}.json"
                     try:
                         schema = object_schema(PROPOSAL_FIELDS)
@@ -321,6 +340,7 @@ class Worker:
                 return
             if not fresh():
                 raise monitor.MonitorError("queue-moved", "Queue or main changed before proposal publication")
+            proposal["comment_format"] = "brief"
             state["publishing"] = proposal
             journal.save()
             finish_proposal()
@@ -431,6 +451,7 @@ class Worker:
                     source = sources[key]
                     evidence[key] = {"changed_paths": sorted(review.evidence_paths(source)),
                                      "maintenance_notes": source.get("maintenance_notes", ""),
+                                     "commit_messages": source.get("commit_messages", []),
                                      "upstream_patch_excerpt": source.get("upstream_patch", "")[:8000],
                                      "customization_patch_excerpt": source.get("customization_patch", "")[:2000]}
             earlier = [c for c in self.client.comments(number) if c["id"] < cid and
@@ -452,7 +473,9 @@ class Worker:
             candidates = [{k: v for k, v in item.items() if k in {*PROPOSAL_FIELDS, "key", "revision", "evidence", "evidence_paths", "source_url"}}
                           for item in latest["items"]]
             for item in candidates:
-                item.update(revised.get(item["key"], {}))
+                if item["key"] in revised:
+                    item.pop("brief", None)  # An older cached reply may predate the brief.
+                    item.update(revised[item["key"]])
             publish(candidates)
         state["handled"].append(cid)
         journal.save()

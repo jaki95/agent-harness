@@ -67,7 +67,9 @@ class AdoptionFlowTests(unittest.TestCase):
                     "observed_revision": NEW, "changed_files": [monitor.asdict(CHANGE)], "reviewed_revision": OLD,
                     "local_files": {"skills/first/SKILL.md": "old instructions"}, "maintenance_notes": "Keep existing API"}
         self.answer = {"decision": "keep", "behavior": "Retain local behavior", "preserve": "Entry point",
-                       "verify": "Compare runtime bytes", "why": "Established local preference", "depends": []}
+                       "verify": "Compare runtime bytes", "why": "Established local preference", "depends": [],
+                       "brief": {"changes": ["Adds a check for stale metadata."], "upstream_reason": "",
+                                 "recommendation": "Our entry point already checks for stale metadata."}}
         self.questions = []
         self.worker = adoption.Worker("fixture/repo", "Maintainer", "adopter[bot]", self.client, self.directory,
                                       self.ask, gather=self.gather)
@@ -91,7 +93,15 @@ class AdoptionFlowTests(unittest.TestCase):
 
     def test_issue_approval_exact_head_merge_and_clean_closeout(self):
         self.worker.reconcile()
-        self.assertIn("Proposal P1", self.client.notes[0]["body"])
+        proposal = self.client.notes[0]["body"]
+        self.assertIn("Proposal P1", proposal)
+        visible, details = proposal.split("<details>", 1)
+        self.assertIn("- Adds a check for stale metadata.", visible)
+        self.assertIn("Approval records the review in the registry and keeps the current skill.", visible)
+        self.assertNotIn("Upstream's reason", proposal)
+        self.assertNotIn(NEW, proposal)
+        self.assertNotIn("Compare runtime bytes", visible)
+        self.assertIn("Compare runtime bytes", details)
         self.client.add("Maintainer", "Why keep this?")
         self.client.add("bystander", "approve P1")
         self.worker.reconcile(4)
@@ -217,7 +227,33 @@ class AdoptionFlowTests(unittest.TestCase):
         self.src["maintenance_notes"] = "Evidence changed while offline"
         self.worker.reconcile(4)
         proposals = [n["body"].splitlines()[0] for n in self.client.notes if n["body"].startswith("## Proposal")]
-        self.assertEqual(proposals, ["## Proposal P1 · 1 decisions", "## Proposal P2 · 1 decisions"])
+        self.assertEqual(proposals, ["## Proposal P1", "## Proposal P2"])
+
+    def test_upgrade_recovers_a_legacy_proposal_and_honors_its_approval(self):
+        journal = adoption.Journal(self.directory / "4")
+        identity = adoption.digest({k: v for k, v in self.src.items() if k != "observed_revision"})
+        candidate = {k: v for k, v in self.answer.items() if k != "brief"}
+        candidate.update(key=self.src["key"], revision=NEW, evidence=identity,
+                         evidence_paths=sorted(review.evidence_paths(self.src)))
+        proposal = adoption.decisions.make_proposal(None, [candidate])
+        journal.state["publishing"] = proposal
+        journal.save()
+        body = adoption.decisions.render_legacy_proposal(proposal)
+        send = self.client.comment
+
+        def drop_response(number, message):
+            send(number, message)
+            raise OSError("lost response")
+
+        with patch.object(self.client, "comment", side_effect=drop_response):
+            with self.assertRaises(OSError):
+                journal.post(self.client, 4, "adopter[bot]", "proposal-1-1", body)
+        self.client.add("Maintainer", "approve P1 item 1")
+        self.src["commit_messages"] = ["Document how the check works"]
+        self.worker.reconcile(4)
+        self.assertEqual(1, len(self.git.opened))
+        self.assertEqual(1, sum(note["body"].startswith("## Proposal") for note in self.client.notes))
+        self.assertEqual([], self.questions)
 
     def test_review_failure_can_recover_with_same_source(self):
         with patch.object(self.worker, "ask", side_effect=monitor.MonitorError("analysis-timeout", "private detail")):
